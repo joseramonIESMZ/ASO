@@ -560,7 +560,7 @@ Vídeo complementario con la introducción y configuración del almacén central
 
 <div class="video-embed">
   <iframe 
-    src="https://www.youtube.com/embed/kJyh_DRc4j4" 
+    src="https://www.youtube.com/embed/u7NRisUkwrI?si=IMnLHFFAsNad6bFR" 
     title="Active Directory - GPO - Introducción al almacén central" 
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
     allowfullscreen>
@@ -569,7 +569,7 @@ Vídeo complementario con la introducción y configuración del almacén central
 
 !!! info "Ver en YouTube"
     Si prefieres abrir el tutorial directamente en la plataforma o guardarlo en tus listas de reproducción, puedes acceder a través del siguiente enlace:  
-    **[▶ Abrir vídeo directamente en YouTube](https://youtu.be/kJyh_DRc4j4)**
+    **[▶ Abrir vídeo directamente en YouTube](https://youtu.be/u7NRisUkwrI?si=IMnLHFFAsNad6bFR)**
 
 ---
 
