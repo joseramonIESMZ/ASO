@@ -869,7 +869,44 @@ Si el recurso SMB ya existía, el ejemplo **no sustituye sus permisos**: inspecc
 
 Desde un cliente autorizado comprueba lectura, creación y eliminación de un archivo de prueba. Con otra cuenta estándar comprueba el rechazo por UNC. Conserva SYSTEM y los administradores; no uses una denegación a «Todos» para excluir al resto, pues también puede afectar a los destinatarios.
 
-### 14.2. Varias unidades y segmentación por grupo
+### 14.2. Asignar el recurso a una unidad en una nueva GPO (`gpmc.msc`)
+
+Una vez verificado que el recurso compartido `\\FS-AULA\MaterialAula` responde y tiene los permisos adecuados, se presenta al usuario como unidad de red desde la consola gráfica **Administración de directivas de grupo (`gpmc.msc`)**:
+
+#### 1. Crear y vincular la GPO
+
+1. Abre `gpmc.msc` y despliega **Bosque → Dominios → `int.empresa.asix`**.
+2. Haz clic derecho sobre **Objetos de directiva de grupo** y selecciona **Nuevo**.
+3. Asígnale un nombre descriptivo (por ejemplo, `USR-ASIX2-UnidadMaterialAula`) y pulsa **Aceptar**.
+4. Localiza en el árbol la unidad organizativa que contiene las cuentas de los usuarios destinatarios (por ejemplo, **Alumnado → ASIX → `asix2alu`**).
+5. Haz clic derecho sobre la UO, elige **Vincular un GPO existente...**, selecciona `USR-ASIX2-UnidadMaterialAula` y confirma que el vínculo queda con **Vínculo habilitado**.
+
+#### 2. Editar la GPO y configurar la unidad asignada
+
+1. Haz clic derecho sobre la GPO creada y selecciona **Editar...** para abrir el **Editor de administración de directivas de grupo**.
+2. En el panel izquierdo, navega por la rama de usuario hasta:
+
+```text
+Configuración de usuario
+└── Preferencias
+    └── Configuración de Windows
+        └── Asignaciones de unidades
+```
+
+3. En el panel derecho, haz clic derecho en un espacio vacío y selecciona **Nuevo → Unidad asignada**.
+4. En la pestaña **General**, completa las propiedades de la conexión:
+    - **Acción:** `Actualizar` (crea la asignación si no existe y actualiza sus propiedades en siguientes inicios de sesión).
+    - **Ubicación:** `\\FS-AULA\MaterialAula` (ruta UNC sin barra final).
+    - **Reconectar:** márcala si deseas que la unidad persista en el perfil del usuario entre sesiones.
+    - **Etiquetar como:** `Material del Aula` (nombre descriptivo que mostrará el Explorador de archivos).
+    - **Letra de unidad:** selecciona **Usar** y elige una letra disponible, como `P:`.
+    - **Mostrar esta unidad / Mostrar todas las unidades:** deja seleccionada la opción para que sea visible en el Explorador.
+5. En la pestaña **Comunes**, revisa las opciones de procesamiento:
+    - Marca **Ejecutar en el contexto de seguridad del usuario que ha iniciado sesión (opción de directiva de usuario)** para que la conexión se realice con las credenciales del propio usuario y respete los permisos de `GG_Laboratorio`.
+    - Marca **Quitar este elemento cuando deje de aplicarse** si quieres que la unidad desaparezca cuando el usuario deje de recibir la GPO (ten en cuenta que la consola cambiará automáticamente la acción de la pestaña General a `Reemplazar`).
+6. Pulsa **Aceptar**, cierra el editor y ejecuta `gpupdate /force` en el equipo cliente (o cierra y vuelve a iniciar sesión con un usuario de la UO vinculada) para comprobar que la unidad `P:` aparece conectada a `\\FS-AULA\MaterialAula`.
+
+### 14.3. Varias unidades y segmentación por grupo
 
 En una GPO de usuario vinculada a un ámbito que contenga a los usuarios de prueba:
 
@@ -884,7 +921,7 @@ La segmentación de un elemento no filtra todas las demás opciones de la GPO. E
 
 Los mapeos pertenecen a una sesión de usuario. Una tarea como SYSTEM o una sesión remota no debe depender de que exista `P:`: empleará rutas locales o UNC y su propia identidad de acceso. SYSTEM utiliza la cuenta del equipo al acceder a recursos de dominio; no hereda las credenciales del usuario interactivo.
 
-### 14.3. Acceso remoto a los servidores
+### 14.4. Acceso remoto a los servidores
 
 Para repetir la preparación en varios servidores puedes enviar un bloque mediante `Invoke-Command`, pasando servidor, carpeta, nombre del recurso y grupo como datos. Resuelve lo necesario en el equipo administrador y pasa los valores al bloque remoto.
 
