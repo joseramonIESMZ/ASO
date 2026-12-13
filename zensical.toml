@@ -28,13 +28,6 @@ nav = [
   { "Políticas de Grupo (GPO)" = "apuntes/active-directory/politicas-gpo.md" }
 ] },  
 
-  { "Linux" = [
-  { "Fundamentos de Administración de Linux" = "apuntes/linux/fundamentos-core.md" },
-  { "Administración Remota (SSH)" = "apuntes/linux/administracion-remota-ssh.md" },
-  { "Supervisión y mantenimiento" = "apuntes/linux/supervision-mantenimiento.md" },
-  { "Programación de tareas" = "apuntes/linux/programacion-tareas.md" }
-] },
-
 { "PowerShell" = [
   { "Fundamentos de PowerShell" = "apuntes/powershell/fundamentos-powershell-core.md" },
   { "Introducción al Pipeline en PowerShell" = "apuntes/powershell/pipeline-powershell.md" },
@@ -50,19 +43,35 @@ nav = [
   { "Depuración y documentación" = "apuntes/powershell/depuracion-documentacion.md" }
 ] },
 
-{ "Bash Scripting" = [
-  { "Fundamentos y Variables" = "apuntes/bash/bash-fundamentos.md" },
-  { "Parámetros Posicionales" = "apuntes/bash/bash-parametros.md" },
-  { "Condicionales (if/case)" = "apuntes/bash/bash-condicionales.md" },
-  { "Bucles y Repetición" = "apuntes/bash/bash-bucles.md" },
-  { "Funciones en Bash" = "apuntes/bash/bash-funciones.md" },
-  { "Laboratorio de Desafíos" = "apuntes/bash/bash-troubleshooting.md" }
+{ "Linux" = [
+  { "Fundamentos de Administración de Linux" = "apuntes/linux/fundamentos-core.md" },
+  { "Administración Remota (SSH)" = "apuntes/linux/administracion-remota-ssh.md" },
+  { "Supervisión y mantenimiento" = "apuntes/linux/supervision-mantenimiento.md" },
+  { "Programación de tareas" = "apuntes/linux/programacion-tareas.md" }
 ] },
 
+{ "Bash Scripting" = [
+  { "Introducción al shell de Linux" = "apuntes/bash/bash-fundamentos.md" },
+  { "Comandos básicos y procesamiento de texto" = "apuntes/bash/bash-comandos.md" },
+  { "Redirecciones y tuberías" = "apuntes/bash/bash-redirecciones.md" },
+  { "Introducción a los scripts en Bash" = "apuntes/bash/bash-scripts.md" },
+  { "Variables y expansiones" = "apuntes/bash/bash-variables.md" },
+  { "Sustitución de comandos" = "apuntes/bash/bash-sustitucion.md" },
+  { "Parámetros y argumentos en scripts" = "apuntes/bash/bash-parametros.md" },
+  { "Estructuras condicionales" = "apuntes/bash/bash-condicionales.md" },
+  { "Bucles y estructuras repetitivas" = "apuntes/bash/bash-bucles.md" },
+  { "Funciones en Bash" = "apuntes/bash/bash-funciones.md" },
+  { "Gestión de errores, depuración y documentación" = "apuntes/bash/bash-depuracion.md" },
+  { "Casos prácticos y resolución de problemas" = "apuntes/bash/bash-troubleshooting.md" }
+] },
+
+
 { "Samba" = [
-  { "Fundamentos" = "apuntes/samba/fundamentos-samba-core.md" },
-  { "Instalación" = "apuntes/samba/instalacion-samba.md" },
-  { "Administración básica" = "apuntes/samba/administracion-samba.md" }
+  { "Fundamentos de la compartición de recursos con Samba" = "apuntes/samba/fundamentos-samba-core.md" },
+  { "Instalación y configuración básica" = "apuntes/samba/instalacion-samba.md" },
+  { "Compartición de recursos con usuarios locales" = "apuntes/samba/comparticion-local-samba.md" },
+  { "Integración con Active Directory" = "apuntes/samba/integracion-ad-samba.md" },
+  { "Compartición de recursos con usuarios del dominio Windows" = "apuntes/samba/comparticion-usuarios-dominio.md" }
 ] },
 
 { "SQL Server" = [

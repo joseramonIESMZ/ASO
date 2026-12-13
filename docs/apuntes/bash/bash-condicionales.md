@@ -1,72 +1,110 @@
-# 3. Estructuras Condicionales (if / case)
+# Estructuras condicionales
 
-## 🎯 Relación con el Currículo (RA y CE)
+Una decisión en Bash parte del resultado de ejecutar una orden. El bloque que sigue a `then` se ejecuta cuando la orden devuelve el estado **0**. Este detalle ayuda a entender por qué podemos colocar tanto una comparación como un comando directamente detrás de `if`.
 
-La asimilación de los conceptos integrados en este bloque teórico-práctico permite verificar y evaluar el grado de consecución de los siguientes objetivos curriculares vinculados a la automatización de la infraestructura:
+## La estructura if
 
-* **Resultado de Aprendizaje 3 (RA3):** Gestiona la automatización de tareas del sistema, aplicando criterios de eficiencia y utilizando comandos y herramientas gráficas.
-    * *Criterios de evaluación vinculados:* CE1-RA3 (Planificación de tareas), CE2-RA3 (Creación de scripts de administración), CE3-RA3 (Automatización de rutinas repetitivas).
-* **Resultado de Aprendizaje 2 (RA2):** Administra procesos del sistema describiéndolos y aplicando criterios de seguridad y eficiencia.
-    * *Criterios de evaluación vinculados:* CE6-RA2 (Mantenimiento de sistemas mediante ejecución por lotes).
-
-La toma de decisiones permite que el script actúe de forma inteligente ante errores o casuísticas del servidor.
-
-## La estructura `if`
-Utilizamos los corchetes `[ ]` (que internamente llaman al comando `test`) para evaluar condiciones. **Deben tener espacios en blanco** antes y después de cada corchete.
+Guarda este ejemplo como `buscar.sh`. Crea antes el archivo con `printf '%s\n' azul verde > colores.txt`.
 
 ```bash
 #!/bin/bash
-NOTA=8
-
-# Operadores Numéricos: -eq (igual), -ne (distinto), -gt (mayor), -lt (menor)
-if [ $NOTA -ge 5 ]; then
-    echo "¡Aprobado!"
+if grep -qx 'azul' colores.txt; then
+    printf 'La lista contiene azul.\n'
 else
-    echo "Suspenso, necesitas recuperar."
+    printf 'No se ha podido confirmar la coincidencia.\n'
 fi
 ```
 
-## Comprobación de Archivos (Crítico en Administración)
-Bash brilla en la administración porque permite preguntar directamente al sistema de archivos:
-* `-e`: ¿Existe el archivo/directorio?
-* `-d`: ¿Es un directorio?
-* `-f`: ¿Es un archivo regular de texto/binario?
+`-q` evita imprimir la coincidencia y `-x` exige que coincida la línea completa. El punto y coma separa la orden de `then` cuando ambas están en la misma línea. `fi` cierra la estructura. El bloque `else` es opcional.
+
+`grep` devuelve 1 si no encuentra coincidencias y un valor mayor si se produce un error. Por eso el mensaje del ejemplo es prudente. En la última página trataremos los estados por separado.
+
+## test, corchetes simples y dobles
 
 ```bash
-ARCHIVO="/etc/passwd"
-if [ -f "$ARCHIVO" ]; then
-    echo "El archivo de contraseñas base del sistema existe."
+nombre="Ana Sol"
+test -n "$nombre" && printf 'Hay un nombre\n'
+[ -n "$nombre" ] && printf 'Hay un nombre\n'
+[[ -n $nombre ]] && printf 'Hay un nombre\n'
+```
+
+Las tres comprobaciones verifican que la longitud del texto sea mayor que cero. `[` es una orden equivalente a `test` que exige un último argumento `]`. Los espacios interiores son necesarios. En `[ ]` conviene entrecomillar las expansiones para conservar cada argumento.
+
+`[[ … ]]` es una construcción de Bash que evita la división de palabras y la expansión de nombres de archivo en sus operandos. Permite, además, comparar con patrones.
+
+| Expresión | Interpretación |
+| --- | --- |
+| `[[ -z $texto ]]` | Cadena vacía. |
+| `[[ $a == "$b" ]]` | Igualdad literal de dos cadenas. |
+| `[[ $a != "$b" ]]` | Cadenas diferentes. |
+| `[[ $archivo == *.txt ]]` | Nombre que termina en `.txt`. |
+| `[[ $valor =~ ^[0-9]+$ ]]` | Una o más cifras de principio a fin. |
+| `[[ -f $ruta ]]` | Archivo normal. |
+| `[[ -d $ruta ]]` | Directorio. |
+| `[[ -r $ruta && -s $ruta ]]` | Ruta legible y de tamaño mayor que cero. |
+
+En `[[ $archivo == "*.txt" ]]` el asterisco entre comillas pierde su significado especial. Solo coincidiría con un nombre que contuviera literalmente `*.txt`.
+
+## Comparar números con elif
+
+`[ "$a" -lt "$b" ]` compara enteros. Sus operadores son `-eq`, `-ne`, `-lt`, `-le`, `-gt` y `-ge`. En Bash también puedes escribir `(( a < b ))`. Dentro de `(( ))` una expresión numérica distinta de cero se considera verdadera y la orden devuelve estado 0.
+
+Guarda este ejemplo en `nota.sh`. Solo admite enteros de 0 a 10 escritos sin ceros iniciales.
+
+```bash
+#!/bin/bash
+nota=${1:-}
+
+if [[ ! $nota =~ ^([0-9]|10)$ ]]; then
+    printf 'Indica un entero del 0 al 10.\n' >&2
+    exit 2
+elif (( nota >= 9 )); then
+    printf 'Sobresaliente\n'
+elif (( nota >= 5 )); then
+    printf 'Aprobado\n'
+else
+    printf 'Suspenso\n'
 fi
 ```
 
-## La estructura `case` (Interruptor)
-Ideal para crear menús interactivos de operaciones o gestionar parámetros de entrada complejos de forma limpia.
+`!` invierte la condición. La primera rama rechaza entradas incorrectas antes del cálculo. Las siguientes se prueban en orden y solo se ejecuta la primera que se cumple. Si comprobáramos primero `nota >= 5`, el 9 también entraría en esa rama.
+
+## Elegir entre varios patrones con case
 
 ```bash
-case "$1" in
-    start)
-        echo "Iniciando servicio HTTP..."
-        ;;
-    stop)
-        echo "Deteniendo servicio HTTP..."
-        ;;
-    *)
-        echo "Uso obligatorio: $0 {start|stop}"
-        ;;
+archivo="viaje.jpg"
+case "$archivo" in
+    *.jpg|*.png) printf 'Imagen\n' ;;
+    *.txt|*.md)  printf 'Texto\n' ;;
+    *)           printf 'Otro formato\n' ;;
 esac
 ```
+
+Cada rama comienza con uno o varios patrones separados por `|`. `;;` termina la rama y `*` sirve de alternativa general. Aquí se usan patrones del shell, no expresiones regulares.
+
+## Combinar condiciones
+
+`&&` exige que la primera prueba tenga éxito para ejecutar la segunda. `||` ejecuta la segunda si falla la primera. Úsalos para comprobaciones breves. En `A && B || C` también se ejecutaría `C` si `A` tuvo éxito pero falló `B`. Para expresar dos ramas excluyentes, utiliza `if … else`.
+
+## Para practicar
+
+Ejecuta `bash nota.sh` con 4, 5, 9, 10, 11 y una palabra. Los dos últimos casos deben producir un diagnóstico. Comprueba el estado con `echo "$?"` inmediatamente después de cada prueba.
+
+---
+
+[← Parámetros y argumentos en scripts](bash-parametros.md) · [Bucles y estructuras repetitivas →](bash-bucles.md)
 
 ---
 
 ## 📚 Referencias y Fuentes Consultadas
 
-!!! info "Documentación Oficial y Autoría"
-    * **Material Base:** Basado en la arquitectura didáctica y los apuntes de automatización (Bash Scripting) del Departamento de Informática del **IES Marcos Zaragoza**.
-    * **Autoría del Temario:** José Ramón.
-    * **Marco Curricular:** Programación didáctica para el módulo de *Administración de Sistemas Operativos (ASO)* del Ciclo Formativo de Grado Superior en *Administración de Sistemas Informáticos en Red (ASIR/ASIX)*.
-    * **Material adicional:** [GNU Bash Reference Manual (Oficial)](https://www.gnu.org/software/bash/manual/bash.html).
+!!! info "Documentación Oficial y Recursos en Internet"
+    * **Metodología y Fuentes:** Apuntes y ejemplos elaborados con apoyo de inteligencia artificial a partir de documentación técnica. Se ha comprobado la sintaxis de los ejemplos. Quedan pendientes las pruebas de ejecución en Linux y la revisión docente.
+    * **GNU Bash Reference Manual:** [Estructuras condicionales](https://www.gnu.org/software/bash/manual/html_node/Conditional-Constructs.html), [Expresiones condicionales](https://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html), [Estados de salida](https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html).
+    * **Docente / Autor:** José Ramón Soria Nieto — Departamento de Informática del **IES Marcos Zaragoza**.
+    * **Marco Curricular:** Módulo profesional de *Administración de Sistemas Operativos (ASO)*, 2.º Curso del Ciclo Formativo de Grado Superior en *Administración de Sistemas Informáticos en Red (2ASIR / 2ASIX)*.
 
-!!! abstract "Cofinanciación y Soporte Institucional"
-    * **Entidad Educativa:** Generalitat Valenciana — Conselleria d'Educació, Cultura i Esport.
-    * **Fondo de Financiación:** Proyecto cofinanciado por la **Unión Europea** a través del **Fondo Social Europeo (FSE)**.
-    * *«El FSE invierte en tu futuro»* — Acciones orientadas al impulso de la educación, formación avanzada y preparación para el mercado laboral técnico.
+!!! abstract "Soporte Institucional y Fondo Social Europeo"
+    * **Órgano Regulador:** Generalitat Valenciana — Conselleria d'Educació, Cultura i Esport.
+    * **Acreditación de Financiación:** Proyecto educativo y tecnológico cofinanciado por la **Unión Europea** a través del **Fondo Social Europeo (FSE)**.
+    * *«El FSE invierte en tu futuro»* — Acciones destinadas a impulsar la educación digital avanzada, la modernización de entornos y laboratorios informáticos de Formación Profesional y la capacitación técnica cualificada en infraestructuras de red.

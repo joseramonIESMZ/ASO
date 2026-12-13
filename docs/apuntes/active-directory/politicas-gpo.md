@@ -794,7 +794,7 @@ Set-ADDefaultDomainPasswordPolicy @ajustes -WhatIf
 !!! warning "Modificar el dominio no equivale a editar una GPO"
     Este cmdlet modifica los atributos de política predeterminada del dominio; no escribe el contenido de la sección de seguridad de una GPO. Una GPO de dominio que defina esos ajustes puede volver a establecerlos al procesarse. Si administras la política mediante GPO, esa será la configuración de referencia: consulta sus ajustes y el resultado efectivo. Para automatizar su despliegue puedes importar una GPO modelo probada y reconstruir sus vínculos. No mantengas dos configuraciones contradictorias.
 
-Para solicitar desbloqueo administrativo se utiliza duración cero (`[TimeSpan]::Zero`). Para desbloquear una cuenta de prueba:
+Para solicitar desbloqueo administrativo se utiliza duración cero en el entorno gráfico que corresponderá al mínimo valor entero que puede admitir ese parámetro y que en powershell representaremos como [Int64]::MinValue. Para desbloquear una cuenta de prueba:
 
 ```powershell
 Unlock-ADAccount -Identity 'usuario.prueba'
@@ -869,13 +869,13 @@ Si el recurso SMB ya existía, el ejemplo **no sustituye sus permisos**: inspecc
 
 Desde un cliente autorizado comprueba lectura, creación y eliminación de un archivo de prueba. Con otra cuenta estándar comprueba el rechazo por UNC. Conserva SYSTEM y los administradores; no uses una denegación a «Todos» para excluir al resto, pues también puede afectar a los destinatarios.
 
-### 14.2. Asignar el recurso a una unidad en una nueva GPO (`gpmc.msc`)
+### 14.2. Asignar el recurso a una unidad en una nueva GPO
 
 Una vez verificado que el recurso compartido `\\FS-AULA\MaterialAula` responde y tiene los permisos adecuados, se presenta al usuario como unidad de red desde la consola gráfica **Administración de directivas de grupo (`gpmc.msc`)**:
 
 #### 1. Crear y vincular la GPO
 
-1. Abre `gpmc.msc` y despliega **Bosque → Dominios → `int.empresa.asix`**.
+1. Abre `gpmc.msc` y despliega **Bosque → Dominios → `int.asix.info`**.
 2. Haz clic derecho sobre **Objetos de directiva de grupo** y selecciona **Nuevo**.
 3. Asígnale un nombre descriptivo (por ejemplo, `USR-ASIX2-UnidadMaterialAula`) y pulsa **Aceptar**.
 4. Localiza en el árbol la unidad organizativa que contiene las cuentas de los usuarios destinatarios (por ejemplo, **Alumnado → ASIX → `asix2alu`**).
